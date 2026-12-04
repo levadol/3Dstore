@@ -1,0 +1,27 @@
+# Production image (Railway). Local development keeps using ./Dockerfile via docker-compose.
+
+FROM node:20-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# The /api and /uploads rewrites are compiled into the build, so the backend
+# address must be known here. Railway passes service variables as build args.
+ARG BACKEND_URL
+RUN test -n "$BACKEND_URL" || (echo "BACKEND_URL build arg is required (e.g. http://backend.railway.internal:3001)" && exit 1)
+ENV BACKEND_URL=$BACKEND_URL \
+    NEXT_PUBLIC_API_URL=/api \
+    NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM node:20-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+EXPOSE 3000
+CMD ["node", "server.js"]

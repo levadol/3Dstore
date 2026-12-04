@@ -1,0 +1,45 @@
+services:
+
+  db:
+    image: postgres:16
+    container_name: store_db
+    environment:
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: storepass
+      POSTGRES_DB: storedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: store_backend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://store:storepass@db:5432/storedb
+    volumes:
+      - ./backend:/app
+      - uploads:/app/uploads
+    command: npm run start:dev
+
+  frontend:
+    build: ./frontend
+    container_name: store_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: /api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+volumes:
+  pgdata:
+  uploads:

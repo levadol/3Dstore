@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #2B2622;
+}
+
+/* Brand palette ("sand & terracotta"). Every colour used in components comes
+   from these tokens (bg-brand, text-ink, border-line, ...), so a re-skin is
+   an edit to this block only. */
+@theme {
+  --color-canvas: #F4EEE6;       /* page background */
+  --color-canvas-deep: #E9DFD2;  /* gradient end, deeper sand */
+  --color-surface: #FFFDF9;      /* cards, forms */
+  --color-wash: #F9F4ED;         /* subtle fills, hover rows */
+  --color-line: #E6DDD1;         /* borders, dividers */
+  --color-ink: #2B2622;          /* headings, primary text */
+  --color-ink-soft: #4F463E;     /* body text */
+  --color-muted: #6F665D;        /* captions, inactive nav */
+  --color-muted-soft: #A99E92;   /* placeholders */
+  --color-brand: #B5492A;        /* terracotta: primary actions, accents */
+  --color-brand-strong: #963A20; /* hover, text on brand tints */
+  --color-brand-tint: #F6E3DA;
+  --color-sage: #6B7F5E;         /* secondary accent (decorative) */
+  --color-sage-strong: #5A6D4E;  /* sage fills that carry white text */
+  --color-sage-ink: #3F5234;     /* text on sage tint, success marks */
+  --color-sage-tint: #E8EDE2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  /* Brand gradient base — the 3D background canvas floats above this */
+  background: linear-gradient(135deg, #FAF6F0 0%, #F4EEE6 50%, #E9DFD2 100%);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* ============================================
+   FDM PRINTING ANIMATION - Layer-by-Layer
+   ============================================ */
+
+/* Main reveal: Synchronized with print head position */
+@keyframes fdm-layer-reveal {
+  /* Initial state - completely hidden */
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  /* Pass 1: Revealing bottom layer (0-22%) */
+  22% {
+    clip-path: inset(90% 0 0 0);
+  }
+
+  /* Return transition (22-26%) */
+  26% {
+    clip-path: inset(67% 0 0 0);
+  }
+
+  /* Pass 2: Revealing to 33% (26-48%) */
+  48% {
+    clip-path: inset(57% 0 0 0);
+  }
+
+  /* Return transition (48-52%) */
+  52% {
+    clip-path: inset(34% 0 0 0);
+  }
+
+  /* Pass 3: Revealing to 66% (52-74%) */
+  74% {
+    clip-path: inset(24% 0 0 0);
+  }
+
+  /* Return transition (74-78%) */
+  78% {
+    clip-path: inset(0% 0 0 0);
+  }
+
+  /* Pass 4: Fully revealed (78-92%) */
+  92% {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Final state - stay revealed */
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Horizontal sweep: Each layer fills left to right */
+@keyframes fdm-layer-sweep {
+  0% {
+    mask-position: -100% 0;
+  }
+  100% {
+    mask-position: 0% 0;
+  }
+}
+
+/* Print head movement: Smooth multiple passes across text */
+@keyframes fdm-print-head {
+  /* Pass 1: Bottom layer (0% height) */
+  0% {
+    left: -5%;
+    bottom: 0%;
+    opacity: 1;
+  }
+  22% {
+    left: 105%;
+    bottom: 0%;
+    opacity: 1;
+  }
+
+  /* Smooth return to left, move up */
+  23% {
+    left: 105%;
+    bottom: 0%;
+    opacity: 0.7;
+  }
+  26% {
+    left: -5%;
+    bottom: 33%;
+    opacity: 1;
+  }
+
+  /* Pass 2: Middle-lower layer (33% height) */
+  48% {
+    left: 105%;
+    bottom: 33%;
+    opacity: 1;
+  }
+
+  /* Smooth return to left, move up */
+  49% {
+    left: 105%;
+    bottom: 33%;
+    opacity: 0.7;
+  }
+  52% {
+    left: -5%;
+    bottom: 66%;
+    opacity: 1;
+  }
+
+  /* Pass 3: Upper layer (66% height) */
+  74% {
+    left: 105%;
+    bottom: 66%;
+    opacity: 1;
+  }
+
+  /* Smooth return to left, move up */
+  75% {
+    left: 105%;
+    bottom: 66%;
+    opacity: 0.7;
+  }
+  78% {
+    left: -5%;
+    bottom: 100%;
+    opacity: 1;
+  }
+
+  /* Pass 4: Top layer (100% height) */
+  92% {
+    left: 105%;
+    bottom: 100%;
+    opacity: 1;
+  }
+
+  /* Exit: Move up and fade out */
+  96% {
+    left: 105%;
+    bottom: 110%;
+    opacity: 0.3;
+  }
+  100% {
+    left: 105%;
+    bottom: 115%;
+    opacity: 0;
+  }
+}
+
+/* Nozzle glow effect */
+@keyframes fdm-nozzle-glow {
+  0%, 100% {
+    opacity: 0.8;
+    filter: blur(12px);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(14px);
+  }
+}
+
+/* Fresh filament shine effect */
+@keyframes fdm-filament-shine {
+  0% {
+    opacity: 0.4;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ============================================
+   Component Styles
+   ============================================ */
+
+.printing-container {
+  position: relative;
+  display: inline-block;
+}
+
+.printing-text {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(100% 0 0 0);
+  animation: fdm-layer-reveal 4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: clip-path;
+}
+
+/* Layer-by-layer mask effect */
+.printing-mask {
+  position: relative;
+  display: inline-block;
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0px,
+    black 3px,
+    rgba(0, 0, 0, 0.95) 3px,
+    rgba(0, 0, 0, 0.95) 4px
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0px,
+    black 3px,
+    rgba(0, 0, 0, 0.95) 3px,
+    rgba(0, 0, 0, 0.95) 4px
+  );
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+/* Filament layer lines overlay */
+.printing-mask::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(47, 58, 58, 0.08) 3px,
+    rgba(47, 58, 58, 0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Fresh filament gloss effect */
+.printing-mask::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    rgba(162, 197, 172, 0.15) 30%,
+    rgba(162, 197, 172, 0.25) 50%,
+    rgba(162, 197, 172, 0.15) 70%,
+    transparent 100%
+  );
+  animation: fdm-filament-shine 4s ease-out forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Print head (nozzle) */
+.printing-head {
+  position: absolute;
+  left: -5%;
+  bottom: -2%;
+  width: 42px;
+  height: 16px;
+  background: linear-gradient(180deg, #2f3a3a 0%, #1a2020 100%);
+  border-radius: 0 0 6px 6px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+  animation: fdm-print-head 4s ease-in-out forwards;
+  z-index: 10;
+  will-change: left, bottom, opacity;
+}
+
+/* Nozzle tip indicator */
+.printing-head::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 4px;
+  background: #ff6b35;
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 0 6px rgba(255, 107, 53, 0.6);
+}
+
+/* Heated nozzle glow */
+.printing-head::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 12px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(162, 197, 172, 0.6) 0%,
+    rgba(162, 197, 172, 0.3) 40%,
+    transparent 70%
+  );
+  animation: fdm-nozzle-glow 0.8s ease-in-out infinite;
+  pointer-events: none;
+}

@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  products  Product[]
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  description String
+  priceILS    Float
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  images      ProductImage[]
+  orderItems  OrderItem[]
+  modelUrl    String?
+  createdAt   DateTime @default(now())
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  url       String
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  customerName String
+  email        String
+  phone        String?
+  note         String?
+  totalILS     Float
+  status       OrderStatus @default(NEW)
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+}
+
+model OrderItem {
+  id         Int     @id @default(autoincrement())
+  orderId    Int
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  Int
+  product    Product @relation(fields: [productId], references: [id])
+  // Price/title snapshot at purchase time — product may change later
+  titleAtBuy String
+  priceAtBuy Float
+  quantity   Int     @default(1)
+}
+
+model CustomRequest {
+  id           Int                 @id @default(autoincrement())
+  customerName String
+  email        String
+  phone        String?
+  description  String
+  fileUrl      String?
+  status       CustomRequestStatus @default(NEW)
+  createdAt    DateTime            @default(now())
+}
+
+enum OrderStatus {
+  NEW
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+enum CustomRequestStatus {
+  NEW
+  QUOTED
+  COMPLETED
+  CANCELLED
+}
